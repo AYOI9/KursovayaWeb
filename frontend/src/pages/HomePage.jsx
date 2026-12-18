@@ -23,9 +23,18 @@ const STRUCT_SLIDES = [
   '/images/about-house.png',
 ];
 
+const SEO_SLIDES = [
+  '/images/seo-photo.png',
+  '/images/case-1.png',
+  '/images/case-3.png',
+  '/images/building-2.png',
+  '/images/about-house.png',
+];
+
 export default function HomePage() {
   const [heroIdx, setHeroIdx] = useState(0);
   const [structIdx, setStructIdx] = useState(0);
+  const [seoIdx, setSeoIdx] = useState(0);
   const [whyUs, setWhyUs] = useState([]);
   const [structure, setStructure] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -250,36 +259,31 @@ export default function HomePage() {
         <div className="container">
           <h2 className="section-title">О компании TokarMebel</h2>
 
-          <div className={shared.aboutBanner}>
-            <img src="/images/about-house.png" alt="TokarMebel" className={shared.aboutBannerBg} />
-            <div className={shared.aboutBannerOverlay}>
-              <button
-                type="button"
-                className={shared.videoPlayBtn}
-                onClick={() => setVideoOpen(true)}
-                aria-label="Смотреть видео о компании"
-              >
-                ▶
-              </button>
-              <span style={{ fontSize: 14, fontWeight: 600 }}>
-                {videoInfo ? videoInfo.label : 'Посмотреть короткое видео о компании (2:42 мин)'}
-              </span>
+          <div className={shared.aboutStage}>
+            <div className={shared.aboutBanner}>
+              <img src="/images/about-house.png" alt="TokarMebel" className={shared.aboutBannerBg} />
             </div>
-          </div>
+            <img src="/images/about-director.png" alt="Точилов Александр Николаевич" className={shared.directorCutout} />
+            <button
+              type="button"
+              className={shared.playOverlay}
+              onClick={() => setVideoOpen(true)}
+              aria-label="Смотреть видео о компании"
+            >
+              <img src="/images/icon-play.svg" alt="" />
+              <span>{videoInfo ? videoInfo.label : 'Посмотреть короткое видео о компании (2:42 мин)'}</span>
+            </button>
 
-          {director && (
-            <div className={shared.directorQuoteCard}>
-              <img
-                src="/images/about-director.png"
-                alt={director.label}
-                className={shared.directorPhoto}
-              />
-              <div>
-                <h3 className={shared.directorName}>{director.label}</h3>
-                <p className={shared.directorText}>{director.value}</p>
+            {director && (
+              <div className={shared.directorQuoteCard}>
+                <img src="/images/icon-quote.svg" alt="" className={shared.quoteIcon} />
+                <div>
+                  <h3 className={shared.directorName}>{director.label}</h3>
+                  <p className={shared.directorText}>{director.value}</p>
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
 
           <div className={shared.statsGrid}>
             {stats.map((st) => (
@@ -310,9 +314,28 @@ export default function HomePage() {
             <div className={styles.seoGrid}>
               <div className={styles.seoText}>
                 <h2 className="section-title">{seo.label}</h2>
-                <p>{seo.value}</p>
+                {seo.value.split('\n\n').map((p, i) => <p key={i}>{p}</p>)}
               </div>
-              <img src="/images/seo-photo.png" alt="Готовый дом TokarMebel" className={styles.seoPhoto} />
+              <div className={styles.seoSliderFrame}>
+                <img src={SEO_SLIDES[seoIdx]} alt="Готовый дом TokarMebel" />
+                <div className="slider-controls">
+                  <button
+                    type="button"
+                    className="slider-arrow-btn"
+                    onClick={() => setSeoIdx((i) => (i - 1 + SEO_SLIDES.length) % SEO_SLIDES.length)}
+                  >
+                    ←
+                  </button>
+                  <span>{seoIdx + 1}/{SEO_SLIDES.length}</span>
+                  <button
+                    type="button"
+                    className="slider-arrow-btn"
+                    onClick={() => setSeoIdx((i) => (i + 1) % SEO_SLIDES.length)}
+                  >
+                    →
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </section>

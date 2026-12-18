@@ -68,19 +68,17 @@ export default function AboutPage() {
 
           <div className={styles.introGrid}>
             <div className={styles.introText}>
-              <p>
-                TokarMebel — производственно-строительная компания, которая с 1998 года проектирует,
-                изготавливает и возводит жилые дома, коммерческие объекты и садовые постройки из
-                натуральной древесины по всей России.
-              </p>
-              <p>
-                Собственные производственные цеха и камеры сушки позволяют поддерживать влажность бруса
-                до 7% по ГОСТ, чтобы готовые строения не давали усадки и сохраняли геометрию десятилетиями.
-              </p>
-              <p>
-                До начала строительства мы разрабатываем для каждого клиента индивидуальный 3D-макет,
-                фиксируем смету в договоре и выполняем полный цикл работ под ключ от 14 до 50 дней.
-              </p>
+            <p>
+              Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor
+              incididunt ut labore et dolore magna aliqua. Fermentum iaculis eu non diam phasellus
+              vestibulum lorem sed risus. Lorem donec massa sapien faucibus et molestie ac feugiat
+              sed. Mauris nunc congue nisi vitae suscipit tellus mauris a. Nisl condimentum id
+              venenatis a condimentum vitae sapien pellentesque habitant. Porta non pulvinar neque
+              laoreet suspendisse interdum consectetur. Congue quisque egestas diam in arcu cursus
+              euismod. Eget gravida cum sociis natoque penatibus et magnis. Sit amet justo donec
+              enim diam vulputate ut. Elementum integer enim neque volutpat ac tincidunt vitae.
+              Adipiscing at in tellus integer feugiat. Cursus eget nunc scelerisque viverra.
+            </p>
             </div>
 
             <div className={styles.sliderWrap}>
@@ -97,25 +95,25 @@ export default function AboutPage() {
             </div>
           </div>
 
-          <div className={shared.aboutBanner}>
-            <img src="/images/about-house.png" alt="TokarMebel" className={shared.aboutBannerBg} />
-            <div className={shared.aboutBannerOverlay}>
-              <button type="button" className={shared.videoPlayBtn} onClick={() => setVideoOpen(true)} aria-label="Смотреть видео">▶</button>
-              <span style={{ fontSize: 14, fontWeight: 600 }}>
-                {videoInfo ? videoInfo.label : 'Посмотреть короткое видео о компании (2:42 мин)'}
-              </span>
+          <div className={shared.aboutStage}>
+            <div className={shared.aboutBanner}>
+              <img src="/images/about-house.png" alt="TokarMebel" className={shared.aboutBannerBg} />
             </div>
-          </div>
-
-          {director && (
-            <div className={shared.directorQuoteCard}>
-              <img src="/images/about-director.png" alt={director.label} className={shared.directorPhoto} />
-              <div>
-                <h3 className={shared.directorName}>{director.label}</h3>
-                <p className={shared.directorText}>{director.value}</p>
+            <img src="/images/about-director.png" alt="Точилов Александр Николаевич" className={shared.directorCutout} />
+            <button type="button" className={shared.playOverlay} onClick={() => setVideoOpen(true)} aria-label="Смотреть видео">
+              <img src="/images/icon-play.svg" alt="" />
+              <span>{videoInfo ? videoInfo.label : 'Посмотреть короткое видео о компании (2:42 мин)'}</span>
+            </button>
+            {director && (
+              <div className={shared.directorQuoteCard}>
+                <img src="/images/icon-quote.svg" alt="" className={shared.quoteIcon} />
+                <div>
+                  <h3 className={shared.directorName}>{director.label}</h3>
+                  <p className={shared.directorText}>{director.value}</p>
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
 
           <div className={shared.statsGrid}>
             {stats.map((st) => (
