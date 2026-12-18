@@ -13,47 +13,28 @@ export default function BuildingPage() {
   const [processSteps, setProcessSteps] = useState([]);
   const [activePhoto, setActivePhoto] = useState('');
   const [selectedOptions, setSelectedOptions] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  const [consultPhone, setConsultPhone] = useState('');
-  const [consultName, setConsultName] = useState('');
-  const [consultSuccess, setConsultSuccess] = useState('');
-  const [consultError, setConsultError] = useState('');
-
+  const [consult, setConsult] = useState({ name: '', phone: '', msg: '' });
   const [orderOpen, setOrderOpen] = useState(false);
-  const [orderName, setOrderName] = useState('');
-  const [orderPhone, setOrderPhone] = useState('');
-  const [orderEmail, setOrderEmail] = useState('');
-  const [orderComment, setOrderComment] = useState('');
-  const [orderSuccess, setOrderSuccess] = useState('');
-  const [orderError, setOrderError] = useState('');
+  const [order, setOrder] = useState({ name: '', phone: '', email: '', comment: '', msg: '' });
 
   useEffect(() => {
-    setLoading(true);
     Promise.all([apiRequest(`/buildings/${id}`), apiRequest('/features?section=process')])
-      .then(([bData, pData]) => {
-        setBuilding(bData);
-        setProcessSteps(pData);
-        const gallery =
-          Array.isArray(bData.gallery) && bData.gallery.length ? bData.gallery : [bData.image_url];
-        setActivePhoto(gallery[0]);
+      .then(([b, p]) => {
+        setBuilding(b);
+        setProcessSteps(p);
+        setActivePhoto(b.gallery?.[0] || b.image_url);
         setSelectedOptions([]);
       })
-      .catch(() => setBuilding(null))
-      .finally(() => setLoading(false));
+      .catch(() => setBuilding(null));
   }, [id]);
 
   useEffect(() => {
-    if (user) {
-      setConsultName((p) => p || user.name || '');
-      setConsultPhone((p) => p || user.phone || '');
-      setOrderName((p) => p || user.name || '');
-      setOrderPhone((p) => p || user.phone || '');
-      setOrderEmail((p) => p || user.email || '');
-    }
+    if (!user) return;
+    setConsult((p) => ({ ...p, name: p.name || user.name || '', phone: p.phone || user.phone || '' }));
+    setOrder((p) => ({ ...p, name: p.name || user.name || '', phone: p.phone || user.phone || '', email: p.email || user.email || '' }));
   }, [user]);
 
-  if (loading) {
+  if (!building) {
     return (
       <section className="section">
         <div className="container">Загрузка проекта...</div>
@@ -61,87 +42,55 @@ export default function BuildingPage() {
     );
   }
 
-  if (!building) {
-    return (
-      <section className="section">
-        <div className="container">
-          <h2>Проект не найден</h2>
-          <Link to="/catalog" className="btn-primary" style={{ marginTop: 16 }}>
-            Вернуться в каталог
-          </Link>
-        </div>
-      </section>
-    );
-  }
-
-  const gallery =
-    Array.isArray(building.gallery) && building.gallery.length
-      ? building.gallery
-      : [building.image_url];
+  const gallery = building.gallery?.length ? building.gallery : [building.image_url];
   const options = Array.isArray(building.options) ? building.options : [];
   const plans = Array.isArray(building.floor_plans) ? building.floor_plans : [];
   const specs = building.specs || {};
+  const specLabels = [
+    ['wall_material', 'Стены'],
+    ['foundation', 'Фундамент'],
+    ['roof', 'Кровля'],
+    ['windows', 'Окна'],
+    ['warranty', 'Гарантия'],
+  ];
 
   const toggleOption = (opt) => {
-    const exists = selectedOptions.some(
-      (s) => s.group === opt.group && s.name === opt.name
+    const exists = selectedOptions.some((s) => s.group === opt.group && s.name === opt.name);
+    setSelectedOptions((prev) =>
+      exists
+        ? prev.filter((s) => !(s.group === opt.group && s.name === opt.name))
+        : [...prev.filter((s) => s.group !== opt.group), opt]
     );
-    if (exists) {
-      setSelectedOptions((prev) =>
-        prev.filter((s) => !(s.group === opt.group && s.name === opt.name))
-      );
-    } else {
-      setSelectedOptions((prev) => [
-        ...prev.filter((s) => s.group !== opt.group),
-        opt,
-      ]);
-    }
   };
 
-  const optionsDelta = selectedOptions.reduce((sum, o) => sum + (Number(o.price_delta) || 0), 0);
-  const totalPrice = Math.max(Number(building.price) + optionsDelta, 0);
+  const totalPrice = Math.max(
+    Number(building.price) + selectedOptions.reduce((sum, o) => sum + (Number(o.price_delta) || 0), 0),
+    0
+  );
 
-  const handleInlineConsult = async (e) => {
+  const sendConsult = async (e) => {
     e.preventDefault();
-    setConsultError('');
-    setConsultSuccess('');
     try {
       await apiRequest('/consultations', {
         method: 'POST',
-        body: JSON.stringify({
-          name: consultName.trim() || 'Посетитель сайта',
-          phone: consultPhone,
-          subject: `Консультация по проекту ${building.title}`,
-          source: 'building_inline',
-        }),
+        body: JSON.stringify({ name: consult.name || 'Посетитель сайта', phone: consult.phone, subject: `Консультация: ${building.title}`, source: 'building_inline' }),
       });
-      setConsultSuccess('Запрос отправлен! Перезвоним в ближайшее время.');
-      setConsultPhone('');
+      setConsult((p) => ({ ...p, phone: '', msg: 'Запрос отправлен!' }));
     } catch (err) {
-      setConsultError(err.message);
+      setConsult((p) => ({ ...p, msg: err.message }));
     }
   };
 
-  const handleOrderSubmit = async (e) => {
+  const sendOrder = async (e) => {
     e.preventDefault();
-    setOrderError('');
-    setOrderSuccess('');
     try {
       await apiRequest('/orders', {
         method: 'POST',
-        body: JSON.stringify({
-          building_id: building.id,
-          customer_name: orderName,
-          phone: orderPhone,
-          email: orderEmail,
-          selected_options: selectedOptions,
-          comment: orderComment,
-        }),
+        body: JSON.stringify({ building_id: building.id, customer_name: order.name, phone: order.phone, email: order.email, selected_options: selectedOptions, comment: order.comment }),
       });
-      setOrderSuccess('Расчет заказа сохранен! Менеджер свяжется с вами для уточнения деталей.');
-      setOrderComment('');
+      setOrder((p) => ({ ...p, comment: '', msg: 'Расчет заказа сохранен! Менеджер свяжется с вами.' }));
     } catch (err) {
-      setOrderError(err.message);
+      setOrder((p) => ({ ...p, msg: err.message }));
     }
   };
 
@@ -153,17 +102,12 @@ export default function BuildingPage() {
             <div className="breadcrumbs">
               <Link to="/">Главная страница</Link>
               <span>›</span>
-              <Link to={`/catalog?category=${building.category_slug}`}>
-                {building.category_title}
-              </Link>
+              <Link to={`/catalog?category=${building.category_slug}`}>{building.category_title}</Link>
               <span>›</span>
               <span>{building.title}</span>
             </div>
-            <h1 className="section-title" style={{ marginBottom: 0 }}>
-              {building.title}
-            </h1>
+            <h1 className="section-title" style={{ marginBottom: 0 }}>{building.title}</h1>
           </div>
-
           <button type="button" className="link-arrow" onClick={() => navigate(-1)}>
             <span className="link-arrow-circle">‹</span>
             <span>Вернуться назад</span>
@@ -171,20 +115,11 @@ export default function BuildingPage() {
         </div>
 
         <div className={styles.singleTopGrid}>
-          <img
-            src={activePhoto || building.image_url}
-            alt={building.title}
-            className={styles.singleMainPhoto}
-          />
+          <img src={activePhoto || building.image_url} alt={building.title} className={styles.singleMainPhoto} />
           <div className={styles.singleThumbs}>
             {gallery.slice(0, 4).map((photo, idx) => (
-              <button
-                type="button"
-                key={`${photo}-${idx}`}
-                className={`${styles.singleThumbBtn} ${activePhoto === photo ? styles.active : ''}`}
-                onClick={() => setActivePhoto(photo)}
-              >
-                <img src={photo} alt={`${building.title} ${idx + 1}`} />
+              <button type="button" key={idx} className={`${styles.singleThumbBtn} ${activePhoto === photo ? styles.active : ''}`} onClick={() => setActivePhoto(photo)}>
+                <img src={photo} alt="" />
               </button>
             ))}
           </div>
@@ -193,85 +128,33 @@ export default function BuildingPage() {
         <div className={styles.singleSummaryRow}>
           <div className={`card-surface ${styles.priceBox}`}>
             <div className={styles.priceBoxVal}>{formatMoney(totalPrice)}</div>
-            <p style={{ fontSize: 14, color: 'var(--text-muted)', marginBottom: 22 }}>
-              Стоимость строения зависит от выбранной комплектации
-            </p>
-            <button
-              type="button"
-              className="btn-primary"
-              style={{ width: '100%' }}
-              onClick={() => {
-                setOrderSuccess('');
-                setOrderError('');
-                setOrderOpen(true);
-              }}
-            >
+            <p style={{ fontSize: 14, color: 'var(--text-muted)', marginBottom: 22 }}>Стоимость строения зависит от выбранной комплектации</p>
+            <button type="button" className="btn-primary" style={{ width: '100%' }} onClick={() => { setOrder((p) => ({ ...p, msg: '' })); setOrderOpen(true); }}>
               Получить точный расчет
             </button>
           </div>
 
           <div className={`card-surface ${styles.inlineConsultBox}`}>
-            <h2 style={{ fontSize: 26, fontWeight: 400 }}>
-              Закажите консультацию, если сомневаетесь
-            </h2>
-            {consultSuccess && (
-              <div className="alert-success" style={{ marginTop: 12 }}>
-                {consultSuccess}
-              </div>
-            )}
-            {consultError && (
-              <div className="alert-error" style={{ marginTop: 12 }}>
-                {consultError}
-              </div>
-            )}
-            <form className={styles.inlineConsultForm} onSubmit={handleInlineConsult}>
-              <input
-                type="text"
-                placeholder="Ваше имя"
-                value={consultName}
-                onChange={(e) => setConsultName(e.target.value)}
-              />
-              <input
-                type="tel"
-                required
-                placeholder="+7 (9XX) XXX-XX-XX"
-                value={consultPhone}
-                onChange={(e) => setConsultPhone(e.target.value)}
-              />
-              <button type="submit" className="btn-primary">
-                Заказать
-              </button>
+            <h2 style={{ fontSize: 26, fontWeight: 400 }}>Закажите консультацию, если сомневаетесь</h2>
+            {consult.msg && <div className="alert-success" style={{ marginTop: 12 }}>{consult.msg}</div>}
+            <form className={styles.inlineConsultForm} onSubmit={sendConsult}>
+              <input type="text" placeholder="Ваше имя" value={consult.name} onChange={(e) => setConsult({ ...consult, name: e.target.value })} />
+              <input type="tel" required placeholder="+7 (9XX) XXX-XX-XX" value={consult.phone} onChange={(e) => setConsult({ ...consult, phone: e.target.value })} />
+              <button type="submit" className="btn-primary">Заказать</button>
             </form>
           </div>
         </div>
 
         <div className={`card-surface ${styles.specsBox}`}>
-          <h2 className="section-title" style={{ marginBottom: 22 }}>
-            Характеристика строения:
-          </h2>
+          <h2 className="section-title" style={{ marginBottom: 22 }}>Характеристика строения:</h2>
           <div style={{ display: 'flex', gap: 28, alignItems: 'center', flexWrap: 'wrap' }}>
-            <img
-              src={building.image_url}
-              alt={building.title}
-              className="asymmetric-img"
-              style={{ width: 250, height: 170 }}
-            />
+            <img src={building.image_url} alt={building.title} className="asymmetric-img" style={{ width: 250, height: 170 }} />
             <div style={{ flex: 1, minWidth: 260 }}>
-              <h3 style={{ fontSize: 26, fontWeight: 500, marginBottom: 10 }}>
-                {building.article_code} — {building.title}
-              </h3>
-              <p style={{ fontSize: 14, color: 'var(--text-muted)', marginBottom: 16 }}>
-                {building.description}
-              </p>
+              <h3 style={{ fontSize: 26, fontWeight: 500, marginBottom: 10 }}>{building.article_code} — {building.title}</h3>
+              <p style={{ fontSize: 14, color: 'var(--text-muted)', marginBottom: 16 }}>{building.description}</p>
               <div style={{ display: 'flex', gap: 36, flexWrap: 'wrap', fontSize: 15 }}>
-                <div>
-                  <span style={{ color: 'var(--text-muted)' }}>Технология: </span>
-                  <b>{building.technology}</b>
-                </div>
-                <div>
-                  <span style={{ color: 'var(--text-muted)' }}>Сроки строительства: </span>
-                  <b>{building.build_days} дней</b>
-                </div>
+                <span>Технология: <b>{building.technology}</b></span>
+                <span>Сроки: <b>{building.build_days} дней</b></span>
               </div>
             </div>
           </div>
@@ -279,101 +162,35 @@ export default function BuildingPage() {
           <div className={styles.specsGrid}>
             <div className={styles.specCell}>
               <img src="/images/icon-area.svg" alt="" style={{ width: 34 }} />
-              <div>
-                <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Площадь</div>
-                <div style={{ fontSize: 22, fontWeight: 500 }}>{Number(building.area_sqm)} м²</div>
-              </div>
+              <div><div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Площадь</div><b>{Number(building.area_sqm)} м²</b></div>
             </div>
             <div className={styles.specCell}>
-              <div>
-                <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Этажность</div>
-                <div style={{ fontSize: 22, fontWeight: 500 }}>{building.floors} эт.</div>
-              </div>
+              <div><div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Этажность</div><b>{building.floors} эт.</b></div>
             </div>
             <div className={styles.specCell}>
               <img src="/images/icon-dims.svg" alt="" style={{ width: 34 }} />
-              <div>
-                <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Размеры</div>
-                <div style={{ fontSize: 22, fontWeight: 500 }}>{building.dimensions}</div>
-              </div>
+              <div><div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Размеры</div><b>{building.dimensions}</b></div>
             </div>
           </div>
 
-          {Object.keys(specs).length > 0 && (
-            <div
-              style={{
-                marginTop: 24,
-                paddingTop: 20,
-                borderTop: '1px solid #f0e6d9',
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-                gap: 14,
-                fontSize: 14,
-              }}
-            >
-              {specs.wall_material && (
-                <div>
-                  <span style={{ color: 'var(--text-muted)' }}>Стены: </span>
-                  <b>{specs.wall_material}</b>
-                </div>
-              )}
-              {specs.foundation && (
-                <div>
-                  <span style={{ color: 'var(--text-muted)' }}>Фундамент: </span>
-                  <b>{specs.foundation}</b>
-                </div>
-              )}
-              {specs.roof && (
-                <div>
-                  <span style={{ color: 'var(--text-muted)' }}>Кровля: </span>
-                  <b>{specs.roof}</b>
-                </div>
-              )}
-              {specs.windows && (
-                <div>
-                  <span style={{ color: 'var(--text-muted)' }}>Окна: </span>
-                  <b>{specs.windows}</b>
-                </div>
-              )}
-              {specs.warranty && (
-                <div>
-                  <span style={{ color: 'var(--text-muted)' }}>Гарантия: </span>
-                  <b>{specs.warranty}</b>
-                </div>
-              )}
-            </div>
-          )}
+          <div style={{ marginTop: 24, paddingTop: 20, borderTop: '1px solid #f0e6d9', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14, fontSize: 14 }}>
+            {specLabels.map(([key, label]) => specs[key] && (
+              <div key={key}><span style={{ color: 'var(--text-muted)' }}>{label}: </span><b>{specs[key]}</b></div>
+            ))}
+          </div>
 
           {options.length > 0 && (
             <div style={{ marginTop: 30, paddingTop: 24, borderTop: '1px solid #f0e6d9' }}>
-              <h3 style={{ fontSize: 20, fontWeight: 700, marginBottom: 6 }}>
-                Калькулятор комплектации
-              </h3>
-              <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-                Выберите дополнительные опции — итоговая цена пересчитается автоматически:
-              </p>
+              <h3 style={{ fontSize: 20, fontWeight: 700, marginBottom: 6 }}>Калькулятор комплектации</h3>
               <div className={styles.optionsGrid}>
                 {options.map((opt, idx) => {
-                  const isSelected = selectedOptions.some(
-                    (s) => s.group === opt.group && s.name === opt.name
-                  );
+                  const active = selectedOptions.some((s) => s.group === opt.group && s.name === opt.name);
                   return (
-                    <button
-                      type="button"
-                      key={idx}
-                      className={`${styles.optionChip} ${isSelected ? styles.selected : ''}`}
-                      onClick={() => toggleOption(opt)}
-                    >
-                      <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--amber)' }}>
-                        {opt.group}
-                      </div>
-                      <div style={{ fontSize: 14, fontWeight: 600, margin: '4px 0' }}>
-                        {opt.name}
-                      </div>
+                    <button type="button" key={idx} className={`${styles.optionChip} ${active ? styles.selected : ''}`} onClick={() => toggleOption(opt)}>
+                      <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--amber)' }}>{opt.group}</div>
+                      <div style={{ fontSize: 14, fontWeight: 600, margin: '4px 0' }}>{opt.name}</div>
                       <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-                        {opt.price_delta === 0
-                          ? 'Включено в базу'
-                          : `${opt.price_delta > 0 ? '+' : ''}${formatMoney(opt.price_delta)}`}
+                        {opt.price_delta === 0 ? 'Включено в базу' : `${opt.price_delta > 0 ? '+' : ''}${formatMoney(opt.price_delta)}`}
                       </div>
                     </button>
                   );
@@ -389,9 +206,7 @@ export default function BuildingPage() {
             <div className={styles.plansGrid}>
               {plans.map((pl, idx) => (
                 <div className={styles.planCard} key={idx}>
-                  <h3 style={{ fontSize: 18, fontWeight: 700, marginBottom: 12 }}>
-                    {pl.title} {pl.area ? `(${pl.area})` : ''}
-                  </h3>
+                  <h3 style={{ fontSize: 18, fontWeight: 700, marginBottom: 12 }}>{pl.title} {pl.area ? `(${pl.area})` : ''}</h3>
                   <img src={pl.image} alt={pl.title} />
                 </div>
               ))}
@@ -416,60 +231,16 @@ export default function BuildingPage() {
       {orderOpen && (
         <div className="modal-backdrop" onClick={() => setOrderOpen(false)}>
           <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-            <button
-              type="button"
-              className="modal-close"
-              onClick={() => setOrderOpen(false)}
-              aria-label="Закрыть"
-            >
-              ×
-            </button>
-            <h2 style={{ fontSize: 24, fontWeight: 700, marginBottom: 8 }}>
-              Заявка на расчёт: {building.title}
-            </h2>
-            <p style={{ fontSize: 15, fontWeight: 700, color: 'var(--amber)', marginBottom: 16 }}>
-              Итого по комплектации: {formatMoney(totalPrice)}
-            </p>
-            {orderSuccess && <div className="alert-success">{orderSuccess}</div>}
-            {orderError && <div className="alert-error">{orderError}</div>}
-            <form onSubmit={handleOrderSubmit}>
-              <div className="form-field">
-                <label>Ваше имя *</label>
-                <input
-                  type="text"
-                  required
-                  value={orderName}
-                  onChange={(e) => setOrderName(e.target.value)}
-                />
-              </div>
-              <div className="form-field">
-                <label>Телефон *</label>
-                <input
-                  type="tel"
-                  required
-                  value={orderPhone}
-                  onChange={(e) => setOrderPhone(e.target.value)}
-                />
-              </div>
-              <div className="form-field">
-                <label>Email</label>
-                <input
-                  type="email"
-                  value={orderEmail}
-                  onChange={(e) => setOrderEmail(e.target.value)}
-                />
-              </div>
-              <div className="form-field">
-                <label>Пожелания по участку и срокам</label>
-                <textarea
-                  rows={3}
-                  value={orderComment}
-                  onChange={(e) => setOrderComment(e.target.value)}
-                />
-              </div>
-              <button type="submit" className="btn-primary" style={{ width: '100%' }}>
-                Отправить заявку на расчёт
-              </button>
+            <button type="button" className="modal-close" onClick={() => setOrderOpen(false)}>×</button>
+            <h2 style={{ fontSize: 24, fontWeight: 700, marginBottom: 8 }}>Заявка: {building.title}</h2>
+            <p style={{ fontSize: 15, fontWeight: 700, color: 'var(--amber)', marginBottom: 16 }}>Итого: {formatMoney(totalPrice)}</p>
+            {order.msg && <div className="alert-success">{order.msg}</div>}
+            <form onSubmit={sendOrder}>
+              <div className="form-field"><label>Ваше имя *</label><input type="text" required value={order.name} onChange={(e) => setOrder({ ...order, name: e.target.value })} /></div>
+              <div className="form-field"><label>Телефон *</label><input type="tel" required value={order.phone} onChange={(e) => setOrder({ ...order, phone: e.target.value })} /></div>
+              <div className="form-field"><label>Email</label><input type="email" value={order.email} onChange={(e) => setOrder({ ...order, email: e.target.value })} /></div>
+              <div className="form-field"><label>Комментарий</label><textarea rows={3} value={order.comment} onChange={(e) => setOrder({ ...order, comment: e.target.value })} /></div>
+              <button type="submit" className="btn-primary" style={{ width: '100%' }}>Отправить заявку</button>
             </form>
           </div>
         </div>

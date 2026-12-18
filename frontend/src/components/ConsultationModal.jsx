@@ -4,124 +4,66 @@ import { useAuth } from '../context/AuthContext';
 
 export default function ConsultationModal() {
   const { user, consultModalOpen, setConsultModalOpen, consultSubject } = useAuth();
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
-  const [message, setMessage] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-  const [success, setSuccess] = useState('');
-  const [error, setError] = useState('');
+  const [form, setForm] = useState({ name: '', phone: '', email: '', message: '' });
+  const [msg, setMsg] = useState({ type: '', text: '' });
 
   useEffect(() => {
-    if (consultModalOpen) {
-      setSuccess('');
-      setError('');
-      if (user) {
-        setName((prev) => prev || user.name || '');
-        setPhone((prev) => prev || user.phone || '');
-        setEmail((prev) => prev || user.email || '');
-      }
+    if (!consultModalOpen) return;
+    setMsg({ type: '', text: '' });
+    if (user) {
+      setForm((p) => ({ ...p, name: p.name || user.name || '', phone: p.phone || user.phone || '', email: p.email || user.email || '' }));
     }
   }, [consultModalOpen, user]);
 
   if (!consultModalOpen) return null;
 
+  const setField = (k) => (e) => setForm((p) => ({ ...p, [k]: e.target.value }));
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
-    setSuccess('');
-    setSubmitting(true);
     try {
       await apiRequest('/consultations', {
         method: 'POST',
-        body: JSON.stringify({
-          name,
-          phone,
-          email,
-          subject: consultSubject || 'Консультация со специалистом',
-          message,
-          source: 'popup_modal',
-        }),
+        body: JSON.stringify({ ...form, subject: consultSubject || 'Консультация со специалистом', source: 'popup_modal' }),
       });
-      setSuccess('Заявка успешно отправлена! Наш специалист свяжется с вами в течение 15 минут.');
-      setMessage('');
+      setMsg({ type: 'success', text: 'Заявка отправлена! Специалист свяжется с вами в течение 15 минут.' });
+      setForm((p) => ({ ...p, message: '' }));
     } catch (err) {
-      setError(err.message);
-    } finally {
-      setSubmitting(false);
+      setMsg({ type: 'error', text: err.message });
     }
   };
 
   return (
     <div className="modal-backdrop" onClick={() => setConsultModalOpen(false)}>
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-        <button
-          type="button"
-          className="modal-close"
-          onClick={() => setConsultModalOpen(false)}
-          aria-label="Закрыть"
-        >
-          ×
-        </button>
-
+        <button type="button" className="modal-close" onClick={() => setConsultModalOpen(false)}>×</button>
         <h2 style={{ fontSize: 26, fontWeight: 700, marginBottom: 10 }}>
           Получите ответы на все свои вопросы за 15 минут
         </h2>
         <p style={{ fontSize: 14, color: 'var(--text-muted)', marginBottom: 20 }}>
-          {consultSubject
-            ? `Тема: ${consultSubject}`
-            : 'Оставьте контакты — инженер TokarMebel проконсультирует по проектам, срокам и стоимости.'}
+          {consultSubject ? `Тема: ${consultSubject}` : 'Оставьте контакты — проконсультируем по проектам и стоимости.'}
         </p>
 
-        {success && <div className="alert-success">{success}</div>}
-        {error && <div className="alert-error">{error}</div>}
+        {msg.text && <div className={msg.type === 'success' ? 'alert-success' : 'alert-error'}>{msg.text}</div>}
 
         <form onSubmit={handleSubmit}>
           <div className="form-field">
-            <label htmlFor="modal-name">Ваше имя *</label>
-            <input
-              id="modal-name"
-              type="text"
-              required
-              placeholder="Введите ваше имя"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
+            <label>Ваше имя *</label>
+            <input type="text" required placeholder="Введите ваше имя" value={form.name} onChange={setField('name')} />
           </div>
           <div className="form-field">
-            <label htmlFor="modal-phone">Телефон *</label>
-            <input
-              id="modal-phone"
-              type="tel"
-              required
-              placeholder="+7 (9XX) XXX-XX-XX"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-            />
+            <label>Телефон *</label>
+            <input type="tel" required placeholder="+7 (9XX) XXX-XX-XX" value={form.phone} onChange={setField('phone')} />
           </div>
           <div className="form-field">
-            <label htmlFor="modal-email">Email (необязательно)</label>
-            <input
-              id="modal-email"
-              type="email"
-              placeholder="example@mail.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
+            <label>Email</label>
+            <input type="email" placeholder="example@mail.com" value={form.email} onChange={setField('email')} />
           </div>
           <div className="form-field">
-            <label htmlFor="modal-msg">Комментарий</label>
-            <textarea
-              id="modal-msg"
-              rows={3}
-              placeholder="Опишите интересующий проект или вопрос"
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-            />
+            <label>Комментарий</label>
+            <textarea rows={3} placeholder="Ваш вопрос" value={form.message} onChange={setField('message')} />
           </div>
-          <button type="submit" className="btn-primary" style={{ width: '100%' }} disabled={submitting}>
-            {submitting ? 'Отправка...' : 'Заказать консультацию'}
-          </button>
+          <button type="submit" className="btn-primary" style={{ width: '100%' }}>Заказать консультацию</button>
         </form>
       </div>
     </div>

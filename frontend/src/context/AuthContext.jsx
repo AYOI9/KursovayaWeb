@@ -5,50 +5,27 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [consultModalOpen, setConsultModalOpen] = useState(false);
   const [consultSubject, setConsultSubject] = useState('');
 
   useEffect(() => {
-    const token = localStorage.getItem('tokar_token');
-    if (!token) {
-      setLoading(false);
-      return;
-    }
+    if (!localStorage.getItem('tokar_token')) return;
     apiRequest('/auth/me')
       .then((res) => setUser(res.user))
-      .catch(() => {
-        localStorage.removeItem('tokar_token');
-        setUser(null);
-      })
-      .finally(() => setLoading(false));
+      .catch(() => localStorage.removeItem('tokar_token'));
   }, []);
 
-  const formatMoney = (amountRub) => formatPrice(amountRub);
-
-  const login = async (email, password) => {
-    const res = await apiRequest('/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ email, password }),
-    });
+  const authAction = async (path, body) => {
+    const res = await apiRequest(path, { method: 'POST', body: JSON.stringify(body) });
     localStorage.setItem('tokar_token', res.token);
     setUser(res.user);
     setAuthModalOpen(false);
     return res.user;
   };
 
-  const register = async (payload) => {
-    const res = await apiRequest('/auth/register', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    });
-    localStorage.setItem('tokar_token', res.token);
-    setUser(res.user);
-    setAuthModalOpen(false);
-    return res.user;
-  };
-
+  const login = (email, password) => authAction('/auth/login', { email, password });
+  const register = (payload) => authAction('/auth/register', payload);
   const logout = () => {
     localStorage.removeItem('tokar_token');
     setUser(null);
@@ -63,7 +40,6 @@ export function AuthProvider({ children }) {
     <AuthContext.Provider
       value={{
         user,
-        loading,
         login,
         register,
         logout,
@@ -73,7 +49,7 @@ export function AuthProvider({ children }) {
         setConsultModalOpen,
         consultSubject,
         openConsult,
-        formatMoney,
+        formatMoney: formatPrice,
       }}
     >
       {children}
@@ -82,21 +58,15 @@ export function AuthProvider({ children }) {
 }
 
 export function useAuth() {
-  const ctx = useContext(AuthContext);
   return (
-    ctx || {
+    useContext(AuthContext) || {
       user: null,
-      loading: false,
-      login: async () => {},
-      register: async () => {},
-      logout: () => {},
       authModalOpen: false,
-      setAuthModalOpen: () => {},
       consultModalOpen: false,
+      setAuthModalOpen: () => {},
       setConsultModalOpen: () => {},
-      consultSubject: '',
       openConsult: () => {},
-      formatMoney: (v) => formatPrice(v),
+      formatMoney: formatPrice,
     }
   );
 }
