@@ -24,11 +24,6 @@
 
 .articleCard {
   cursor: pointer;
-  transition: transform 0.15s ease;
-
-  &:hover {
-    transform: translateY(-3px);
-  }
 
   h3 {
     font-size: 19px;
