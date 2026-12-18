@@ -1,31 +1,56 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { apiRequest } from '../api';
 import ArticlesSection from '../components/ArticlesSection';
 import styles from './AboutPage.module.scss';
 import shared from '../styles/sharedBlocks.module.scss';
 
+const SLIDES = [
+  '/images/hero-house.png',
+  '/images/case-1.png',
+  '/images/building-2.png',
+  '/images/cat-commercial.png',
+  '/images/cat-garden.png',
+];
+
 export default function AboutPage() {
+  const navigate = useNavigate();
+  const [slideIdx, setSlideIdx] = useState(0);
   const [whyUs, setWhyUs] = useState([]);
   const [company, setCompany] = useState({});
+  const [phone, setPhone] = useState('');
+  const [consultMsg, setConsultMsg] = useState('');
+  const [videoOpen, setVideoOpen] = useState(false);
   const [lightbox, setLightbox] = useState(null);
 
   useEffect(() => {
     Promise.all([apiRequest('/features?section=why_us'), apiRequest('/company')])
-      .then(([w, c]) => {
-        setWhyUs(w);
-        setCompany(c);
-      })
+      .then(([w, c]) => { setWhyUs(w); setCompany(c); })
       .catch(() => {});
   }, []);
 
   const stats = company.stats || [];
   const director = (company.quote || []).find((q) => q.info_key === 'director_name');
+  const videoInfo = (company.quote || []).find((q) => q.info_key === 'video_label');
   const photos = company.production_photos || [];
+
+  const sendConsult = async (e) => {
+    e.preventDefault();
+    try {
+      await apiRequest('/consultations', {
+        method: 'POST',
+        body: JSON.stringify({ name: 'Посетитель страницы О компании', phone, subject: 'Консультация со страницы О компании', source: 'about_page' }),
+      });
+      setConsultMsg('Заявка отправлена! Мы скоро перезвоним.');
+      setPhone('');
+    } catch (err) {
+      setConsultMsg(err.message);
+    }
+  };
 
   return (
     <>
-      <section className="section" style={{ paddingTop: 28 }}>
+      <section className="section section-white" style={{ paddingTop: 28 }}>
         <div className="container">
           <div className="breadcrumbs">
             <Link to="/">Главная страница</Link>
@@ -33,24 +58,58 @@ export default function AboutPage() {
             <span>О компании</span>
           </div>
 
-          <h1 className="section-title">О компании TokarMebel</h1>
+          <div className="page-top-bar">
+            <h1 className="section-title" style={{ marginBottom: 0 }}>О компании</h1>
+            <button type="button" className="link-arrow" onClick={() => navigate(-1)}>
+              <span className="link-arrow-circle">‹</span>
+              <span>Вернуться назад</span>
+            </button>
+          </div>
+
+          <div className={styles.introGrid}>
+            <div className={styles.introText}>
+              <p>
+                TokarMebel — производственно-строительная компания, которая с 1998 года проектирует,
+                изготавливает и возводит жилые дома, коммерческие объекты и садовые постройки из
+                натуральной древесины по всей России.
+              </p>
+              <p>
+                Собственные производственные цеха и камеры сушки позволяют поддерживать влажность бруса
+                до 7% по ГОСТ, чтобы готовые строения не давали усадки и сохраняли геометрию десятилетиями.
+              </p>
+              <p>
+                До начала строительства мы разрабатываем для каждого клиента индивидуальный 3D-макет,
+                фиксируем смету в договоре и выполняем полный цикл работ под ключ от 14 до 50 дней.
+              </p>
+            </div>
+
+            <div className={styles.sliderWrap}>
+              <img src="/images/hero-deco-top.png" alt="" className={styles.decoTop} />
+              <div className={styles.sliderFrame}>
+                <img src={SLIDES[slideIdx]} alt="Проект TokarMebel" />
+                <div className="slider-controls">
+                  <button type="button" className="slider-arrow-btn" onClick={() => setSlideIdx((i) => (i - 1 + SLIDES.length) % SLIDES.length)}>←</button>
+                  <span>{slideIdx + 1}/{SLIDES.length}</span>
+                  <button type="button" className="slider-arrow-btn" onClick={() => setSlideIdx((i) => (i + 1) % SLIDES.length)}>→</button>
+                </div>
+              </div>
+              <img src="/images/hero-deco-bot.png" alt="" className={styles.decoBot} />
+            </div>
+          </div>
 
           <div className={shared.aboutBanner}>
-            <img src="/images/about-house.png" alt="О компании" className={shared.aboutBannerBg} />
+            <img src="/images/about-house.png" alt="TokarMebel" className={shared.aboutBannerBg} />
             <div className={shared.aboutBannerOverlay}>
-              <h2 style={{ fontSize: 32, fontWeight: 700, maxWidth: 680 }}>
-                Производственно-строительная компания полного цикла с 1998 года
-              </h2>
+              <button type="button" className={shared.videoPlayBtn} onClick={() => setVideoOpen(true)} aria-label="Смотреть видео">▶</button>
+              <span style={{ fontSize: 14, fontWeight: 600 }}>
+                {videoInfo ? videoInfo.label : 'Посмотреть короткое видео о компании (2:42 мин)'}
+              </span>
             </div>
           </div>
 
           {director && (
             <div className={shared.directorQuoteCard}>
-              <img
-                src="/images/about-director.png"
-                alt={director.label}
-                className={shared.directorPhoto}
-              />
+              <img src="/images/about-director.png" alt={director.label} className={shared.directorPhoto} />
               <div>
                 <h3 className={shared.directorName}>{director.label}</h3>
                 <p className={shared.directorText}>{director.value}</p>
@@ -61,51 +120,60 @@ export default function AboutPage() {
           <div className={shared.statsGrid}>
             {stats.map((st) => (
               <div key={st.id}>
-                <div className={shared.statValue}>
-                  {st.info_key === 'years' ? '21 год' : st.label}
-                </div>
+                <div className={shared.statValue}>{st.info_key === 'years' ? '21 год' : st.label}</div>
                 <p className={shared.statDesc}>{st.value}</p>
               </div>
             ))}
           </div>
-        </div>
-      </section>
 
-      <section className="section section-white">
-        <div className="container">
-          <h2 className="section-title">Почему выбирают нас:</h2>
-          <div className={shared.whyUsGrid}>
-            {whyUs.map((item) => (
-              <div className={shared.whyUsItem} key={item.id}>
-                {item.icon_url && <img src={item.icon_url} alt={item.title} />}
-                <h3>{item.title}</h3>
-                <p>{item.description}</p>
-              </div>
-            ))}
+          <div className={styles.ctaRow}>
+            <Link to="/catalog?category=residential" className="btn-primary">Перейти в каталог домов</Link>
+            <Link to="/catalog?category=garden" className="link-arrow">
+              <span className="link-arrow-circle">›</span>
+              <span>Каталог бань</span>
+            </Link>
           </div>
         </div>
       </section>
 
       <section className="section">
         <div className="container">
+          <div className={styles.whyUsBox}>
+            <h2 className="section-title" style={{ marginBottom: 32 }}>Почему выбирают нас:</h2>
+            <div className={shared.whyUsGrid}>
+              {whyUs.map((item) => (
+                <div className={shared.whyUsItem} key={item.id}>
+                  {item.icon_url && <img src={item.icon_url} alt={item.title} />}
+                  <h3>{item.title}</h3>
+                  <p>{item.description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className={styles.consultBanner}>
+            <div>
+              <h2 style={{ fontSize: 30, fontWeight: 400, lineHeight: 1.25 }}>
+                Закажите консультацию, если сомневаетесь
+              </h2>
+              {consultMsg && <div className="alert-success" style={{ marginTop: 14 }}>{consultMsg}</div>}
+              <form className={styles.consultForm} onSubmit={sendConsult}>
+                <input type="tel" required placeholder="+7 (9XX) XXX-XX-XX" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                <button type="submit" className="btn-primary">Заказать</button>
+              </form>
+              <p className={styles.consultConsent}>Отправляя данные, Вы соглашаетесь на обработку персональных данных</p>
+            </div>
+            <img src="/images/case-1.png" alt="Консультация TokarMebel" className={`asymmetric-img ${styles.consultPhoto}`} />
+          </div>
+        </div>
+      </section>
+
+      <section className="section section-white">
+        <div className="container">
           <h2 className="section-title">Фотографии производства</h2>
           <div className={styles.productionGrid}>
             {photos.map((p) => (
-              <div
-                key={p.id}
-                className={`asymmetric-card ${styles.productionCard}`}
-                onClick={() => setLightbox(p)}
-              >
-                <img
-                  src={p.value}
-                  alt={p.label}
-                  className="asymmetric-img"
-                  style={{ width: '100%', height: 210, marginBottom: 12 }}
-                />
-                <div style={{ fontSize: 14, fontWeight: 600, padding: '0 8px 8px' }}>
-                  {p.label}
-                </div>
-              </div>
+              <img key={p.id} src={p.value} alt={p.label} className={`asymmetric-img ${styles.productionPhoto}`} onClick={() => setLightbox(p)} />
             ))}
           </div>
         </div>
@@ -113,24 +181,25 @@ export default function AboutPage() {
 
       <ArticlesSection />
 
+      {videoOpen && (
+        <div className="modal-backdrop" onClick={() => setVideoOpen(false)}>
+          <div className="modal-card" style={{ maxWidth: 680 }} onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="modal-close" onClick={() => setVideoOpen(false)}>×</button>
+            <h3 style={{ fontSize: 22, fontWeight: 700, marginBottom: 14 }}>Производство и строительство TokarMebel</h3>
+            <img src="/images/struct-3-prod.png" alt="Производство" className="asymmetric-img" style={{ width: '100%', height: 280, marginBottom: 16 }} />
+            <p style={{ fontSize: 14, lineHeight: 1.7, color: 'var(--text-muted)' }}>
+              Собственные производственные площадки в Карелии и Подмосковье, камерная сушка бруса до 7% влажности и монтаж под ключ от 14 дней.
+            </p>
+          </div>
+        </div>
+      )}
+
       {lightbox && (
         <div className="modal-backdrop" onClick={() => setLightbox(null)}>
           <div className="modal-card" style={{ maxWidth: 740 }} onClick={(e) => e.stopPropagation()}>
-            <button
-              type="button"
-              className="modal-close"
-              onClick={() => setLightbox(null)}
-              aria-label="Закрыть"
-            >
-              ×
-            </button>
+            <button type="button" className="modal-close" onClick={() => setLightbox(null)}>×</button>
             <h3 style={{ fontSize: 20, fontWeight: 700, marginBottom: 14 }}>{lightbox.label}</h3>
-            <img
-              src={lightbox.value}
-              alt={lightbox.label}
-              className="asymmetric-img"
-              style={{ width: '100%', maxHeight: '65vh', objectFit: 'cover' }}
-            />
+            <img src={lightbox.value} alt={lightbox.label} className="asymmetric-img" style={{ width: '100%', maxHeight: '65vh', objectFit: 'cover' }} />
           </div>
         </div>
       )}
