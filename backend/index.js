@@ -147,7 +147,7 @@ app.get('/api/features', async (req, res) => {
 
 app.get('/api/articles', async (_req, res) => {
   try {
-    res.json((await pool.query('SELECT * FROM articles ORDER BY published_at DESC, id DESC')).rows);
+    res.json((await pool.query('SELECT * FROM articles ORDER BY id ASC')).rows);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

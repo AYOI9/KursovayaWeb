@@ -5,7 +5,6 @@ import styles from './ArticlesSection.module.scss';
 export default function ArticlesSection() {
   const [articles, setArticles] = useState([]);
   const [startIdx, setStartIdx] = useState(0);
-  const [selected, setSelected] = useState(null);
 
   useEffect(() => {
     apiRequest('/articles')
@@ -46,11 +45,7 @@ export default function ArticlesSection() {
 
         <div className={styles.articlesGrid}>
           {visible.map((art) => (
-            <article
-              key={art.id}
-              className={styles.articleCard}
-              onClick={() => setSelected(art)}
-            >
+            <article key={art.id} className={styles.articleCard}>
               <div className={styles.articleImgWrap}>
                 <img src={art.image_url} alt={art.title} className="asymmetric-img" />
                 <span className={styles.articleTag}>{art.category_tag}</span>
@@ -61,37 +56,6 @@ export default function ArticlesSection() {
           ))}
         </div>
       </div>
-
-      {selected && (
-        <div className="modal-backdrop" onClick={() => setSelected(null)}>
-          <div className="modal-card" style={{ maxWidth: 680 }} onClick={(e) => e.stopPropagation()}>
-            <button
-              type="button"
-              className="modal-close"
-              onClick={() => setSelected(null)}
-              aria-label="Закрыть статью"
-            >
-              ×
-            </button>
-            <span
-              className={styles.articleTag}
-              style={{ position: 'static', display: 'inline-block', marginBottom: 14 }}
-            >
-              {selected.category_tag}
-            </span>
-            <h2 style={{ fontSize: 26, fontWeight: 700, marginBottom: 16 }}>{selected.title}</h2>
-            <img
-              src={selected.image_url}
-              alt={selected.title}
-              className="asymmetric-img"
-              style={{ width: '100%', height: 280, marginBottom: 20 }}
-            />
-            <p style={{ fontSize: 15, lineHeight: 1.8, color: 'var(--text-dark)' }}>
-              {selected.content}
-            </p>
-          </div>
-        </div>
-      )}
     </section>
   );
 }
