@@ -1,7 +1,9 @@
+@use '../styles/variables' as *;
+
 .casesGrid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 26px;
+  gap: 28px;
 
   @media (max-width: 1024px) {
     grid-template-columns: repeat(2, 1fr);
@@ -9,5 +11,109 @@
 
   @media (max-width: 640px) {
     grid-template-columns: 1fr;
+  }
+}
+
+.caseCard {
+  background: $bg-white;
+  border-top-right-radius: 40px;
+  border-bottom-left-radius: 8px;
+  border-top-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+  box-shadow: $shadow-card;
+  padding: 8px 8px 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.caseImg {
+  width: 100%;
+  height: 255px;
+  margin-bottom: 22px;
+}
+
+.caseBody {
+  padding: 0 22px;
+}
+
+.caseTitle {
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.35;
+  margin-bottom: 20px;
+}
+
+.caseFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.caseBtn {
+  padding: 13px 28px;
+  font-size: 13px;
+}
+
+.caseArea {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 300;
+  white-space: nowrap;
+
+  img {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+.caseCardWide {
+  grid-column: span 2;
+  background: $bg-white;
+  border-top-right-radius: 40px;
+  border-bottom-left-radius: 8px;
+  border-top-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+  box-shadow: $shadow-card;
+  padding: 8px 8px 8px 36px;
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 28px;
+  align-items: center;
+
+  @media (max-width: 1024px) {
+    grid-column: span 1;
+    grid-template-columns: 1fr;
+    padding: 8px 8px 26px;
+  }
+}
+
+.caseWideImg {
+  width: 100%;
+  height: 360px;
+
+  @media (max-width: 1024px) {
+    height: 255px;
+    order: -1;
+  }
+}
+
+.loadMoreBtn {
+  margin-top: 28px;
+  width: 100%;
+  height: 66px;
+  background: #f5efe6;
+  border: none;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: $text-dark;
+  cursor: pointer;
+
+  &:hover {
+    background: #ede2d3;
   }
 }
