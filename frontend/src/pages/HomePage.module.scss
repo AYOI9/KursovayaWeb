@@ -94,15 +94,38 @@
   overflow: hidden;
 }
 
+.catalogOverviewWrap {
+  position: relative;
+}
+
 .catalogOverviewGrid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 28px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 30px;
+  max-width: 770px;
   position: relative;
   z-index: 2;
 
   @media (max-width: 1024px) {
+    max-width: 100%;
     grid-template-columns: 1fr;
+  }
+}
+
+.catalogBgImage {
+  position: absolute;
+  top: 55px;
+  left: 430px;
+  width: 840px;
+  max-width: none;
+  height: auto;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+  mix-blend-mode: multiply;
+
+  @media (max-width: 1024px) {
+    display: none;
   }
 }
 
@@ -110,42 +133,55 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 8px 8px 28px;
+  padding: 6px 6px 32px;
 
   img {
     width: 100%;
-    height: 230px;
+    height: 220px;
   }
 
   h3 {
-    font-size: 28px;
+    font-size: 26px;
     font-weight: 400;
     margin-bottom: 10px;
   }
 
   p {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 300;
-    line-height: 1.7;
-    margin-bottom: 20px;
+    line-height: 1.65;
+    margin-bottom: 22px;
   }
 }
 
 .catCardBody {
-  padding: 22px 26px 0;
+  padding: 24px 30px 0;
 }
 
 .catCardWide {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: 1fr 420px;
+  grid-template-columns: 1fr 370px;
   gap: 24px;
   align-items: center;
-  padding: 8px 8px 8px 36px;
+  padding: 6px 6px 6px 36px;
+
+  h3 {
+    font-size: 26px;
+    font-weight: 400;
+    margin-bottom: 10px;
+  }
+
+  p {
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 1.65;
+    margin-bottom: 22px;
+  }
 
   img {
     width: 100%;
-    height: 280px;
+    height: 260px;
   }
 
   @media (max-width: 1024px) {
@@ -214,14 +250,12 @@
   pointer-events: none;
 }
 
-.structureBottomSlider {
-  position: relative;
+.structureBottomPhoto {
   border-top-right-radius: 80px;
   border-bottom-left-radius: 80px;
   overflow: hidden;
-  height: 360px;
+  aspect-ratio: 1170 / 520;
   margin-bottom: 36px;
-  box-shadow: $shadow-card;
 
   img {
     width: 100%;

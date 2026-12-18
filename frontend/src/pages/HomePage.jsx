@@ -15,14 +15,6 @@ const HERO_SLIDES = [
   '/images/cat-garden.png',
 ];
 
-const STRUCT_SLIDES = [
-  '/images/struct-slider.png',
-  '/images/case-2.png',
-  '/images/case-3.png',
-  '/images/case-5.png',
-  '/images/about-house.png',
-];
-
 const SEO_SLIDES = [
   '/images/seo-photo.png',
   '/images/case-1.png',
@@ -33,7 +25,6 @@ const SEO_SLIDES = [
 
 export default function HomePage() {
   const [heroIdx, setHeroIdx] = useState(0);
-  const [structIdx, setStructIdx] = useState(0);
   const [seoIdx, setSeoIdx] = useState(0);
   const [whyUs, setWhyUs] = useState([]);
   const [structure, setStructure] = useState([]);
@@ -141,66 +132,67 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className={`section ${styles.catalogOverviewSection}`}>
+      <section className={`section section-white ${styles.catalogOverviewSection}`}>
         <div className="container">
           <h2 className="section-title">Каталог проектов</h2>
-          <div className={styles.catalogOverviewGrid}>
-            {residential && (
-              <div className={`asymmetric-card ${styles.catCard}`}>
-                <img
-                  src={residential.image_url}
-                  alt={residential.title}
-                  className="asymmetric-img"
-                />
-                <div className={styles.catCardBody}>
-                  <h3>{residential.title}</h3>
-                  <p>{residential.description}</p>
-                  <Link to={`/catalog?category=${residential.slug}`} className="link-arrow">
-                    <span className="link-arrow-circle">›</span>
-                    <span>Ознакомиться с проектами</span>
-                  </Link>
+          <div className={styles.catalogOverviewWrap}>
+            <img src="/images/cat-bg.png" alt="" className={styles.catalogBgImage} />
+            <div className={styles.catalogOverviewGrid}>
+              {residential && (
+                <div className={`asymmetric-card ${styles.catCard}`}>
+                  <img
+                    src={residential.image_url}
+                    alt={residential.title}
+                    className="asymmetric-img"
+                  />
+                  <div className={styles.catCardBody}>
+                    <h3>{residential.title}</h3>
+                    <p>{residential.description}</p>
+                    <Link to={`/catalog?category=${residential.slug}`} className="link-arrow">
+                      <span className="link-arrow-circle">›</span>
+                      <span>Ознакомиться с проектами</span>
+                    </Link>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {commercial && (
-              <div className={`asymmetric-card ${styles.catCard}`}>
-                <img
-                  src={commercial.image_url}
-                  alt={commercial.title}
-                  className="asymmetric-img"
-                />
-                <div className={styles.catCardBody}>
-                  <h3>{commercial.title}</h3>
-                  <p>{commercial.description}</p>
-                  <Link to={`/catalog?category=${commercial.slug}`} className="link-arrow">
-                    <span className="link-arrow-circle">›</span>
-                    <span>Ознакомиться с проектами</span>
-                  </Link>
+              {commercial && (
+                <div className={`asymmetric-card ${styles.catCard}`}>
+                  <img
+                    src={commercial.image_url}
+                    alt={commercial.title}
+                    className="asymmetric-img"
+                  />
+                  <div className={styles.catCardBody}>
+                    <h3>{commercial.title}</h3>
+                    <p>{commercial.description}</p>
+                    <Link to={`/catalog?category=${commercial.slug}`} className="link-arrow">
+                      <span className="link-arrow-circle">›</span>
+                      <span>Ознакомиться с проектами</span>
+                    </Link>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {garden && (
-              <div className={`asymmetric-card ${styles.catCardWide}`}>
-                <div>
-                  <h3>{garden.title}</h3>
-                  <p style={{ marginBottom: 22, fontWeight: 300, lineHeight: 1.7 }}>
-                    {garden.description}
-                  </p>
-                  <Link to={`/catalog?category=${garden.slug}`} className="link-arrow">
-                    <span className="link-arrow-circle">›</span>
-                    <span>Ознакомиться с проектами</span>
-                  </Link>
+              {garden && (
+                <div className={`asymmetric-card ${styles.catCardWide}`}>
+                  <div>
+                    <h3>{garden.title}</h3>
+                    <p>{garden.description}</p>
+                    <Link to={`/catalog?category=${garden.slug}`} className="link-arrow">
+                      <span className="link-arrow-circle">›</span>
+                      <span>Ознакомиться с проектами</span>
+                    </Link>
+                  </div>
+                  <img src={garden.image_url} alt={garden.title} className="asymmetric-img" />
                 </div>
-                <img src={garden.image_url} alt={garden.title} className="asymmetric-img" />
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="section section-white">
+      <section className="section">
         <div className="container">
           <h2 className="section-title">Из чего состоят наши строения?</h2>
           <div className={styles.structureGrid}>
@@ -216,31 +208,8 @@ export default function HomePage() {
             ))}
           </div>
 
-          <div className={styles.structureBottomSlider}>
-            <img src={STRUCT_SLIDES[structIdx]} alt="Производство и монтаж TokarMebel" />
-            <div className="slider-controls">
-              <button
-                type="button"
-                className="slider-arrow-btn"
-                onClick={() =>
-                  setStructIdx((i) => (i - 1 + STRUCT_SLIDES.length) % STRUCT_SLIDES.length)
-                }
-                aria-label="Предыдущее фото"
-              >
-                ←
-              </button>
-              <span>
-                {structIdx + 1}/{STRUCT_SLIDES.length}
-              </span>
-              <button
-                type="button"
-                className="slider-arrow-btn"
-                onClick={() => setStructIdx((i) => (i + 1) % STRUCT_SLIDES.length)}
-                aria-label="Следующее фото"
-              >
-                →
-              </button>
-            </div>
+          <div className={styles.structureBottomPhoto}>
+            <img src="/images/struct-slider.png" alt="Производство и монтаж TokarMebel" />
           </div>
 
           <div className={styles.heroActions}>
@@ -255,7 +224,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section">
+      <section className="section section-white">
         <div className="container">
           <h2 className="section-title">О компании TokarMebel</h2>
 
