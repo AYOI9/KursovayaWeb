@@ -1,0 +1,24 @@
+@use '../styles/variables' as *;
+
+.listStack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.listItem {
+  border: 1px solid $border-sand;
+  border-radius: 6px;
+  padding: 14px;
+  font-size: 14px;
+}
+
+.buildingRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background: $bg-cream;
+  border-radius: 6px;
+  font-size: 14px;
+}

@@ -1,0 +1,22 @@
+.contactCard {
+  padding: 26px 30px;
+  margin-bottom: 18px;
+}
+
+.requisitesGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+
+  @media (max-width: 1024px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.requisiteItem {
+  padding: 22px 24px;
+}

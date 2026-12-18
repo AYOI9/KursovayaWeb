@@ -1,0 +1,47 @@
+@use '../styles/variables' as *;
+
+.siteFooter {
+  background: $bg-cream;
+  border-top: 1px solid $border-sand;
+  padding: 54px 0 28px;
+}
+
+.footerGrid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr 1fr 1.2fr;
+  gap: 28px;
+  margin-bottom: 36px;
+
+  @media (max-width: 1024px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.footerCol {
+  h4 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+}
+
+.footerLinks {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  color: $text-muted;
+
+  a:hover {
+    color: $amber;
+  }
+}
+
+.footerBottom {
+  border-top: 1px solid $border-sand;
+  padding-top: 20px;
+  text-align: center;
+  font-size: 12px;
+  color: $text-muted;
+}

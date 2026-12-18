@@ -1,0 +1,52 @@
+@use '../styles/variables' as *;
+
+.faqList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.faqItem {
+  background: $bg-white;
+  border-radius: 8px;
+  box-shadow: $shadow-card;
+  overflow: hidden;
+  border: 1px solid rgba(231, 216, 199, 0.5);
+}
+
+.faqQuestionBtn {
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 22px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  text-align: left;
+  cursor: pointer;
+  font-size: 17px;
+  font-weight: 600;
+  color: $text-dark;
+}
+
+.faqNum {
+  color: $amber;
+  font-weight: 700;
+  margin-right: 16px;
+}
+
+.faqIcon {
+  font-size: 24px;
+  color: $amber;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.faqAnswer {
+  padding: 0 28px 22px 68px;
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 1.75;
+  color: $text-muted;
+}

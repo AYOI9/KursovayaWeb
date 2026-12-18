@@ -1,0 +1,125 @@
+@use '../styles/variables' as *;
+
+.catalogLayout {
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  gap: 30px;
+  align-items: start;
+
+  @media (max-width: 1024px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.filtersSidebar {
+  background: $bg-white;
+  border-radius: 8px;
+  box-shadow: $shadow-card;
+  padding: 22px 20px;
+}
+
+.filterGroup {
+  margin-bottom: 22px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #f0e6d9;
+
+  &:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+}
+
+.filterTitle {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  color: $text-dark;
+}
+
+.filterCatBtn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 7px 8px;
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: pointer;
+  color: $text-dark;
+
+  &.active {
+    background: #fdf3e7;
+    color: $amber;
+    font-weight: 700;
+  }
+}
+
+.filterRangeInputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+
+  input {
+    width: 100%;
+    border: 1px solid $border-sand;
+    border-radius: 4px;
+    padding: 8px 10px;
+    font-size: 13px;
+    background: $bg-white;
+  }
+}
+
+.filterSelect {
+  width: 100%;
+  border: 1px solid $border-sand;
+  border-radius: 4px;
+  padding: 8px 10px;
+  font-size: 13px;
+  background: $bg-white;
+}
+
+.buildingsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+
+  @media (max-width: 1024px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.customProjectBanner {
+  margin-top: 28px;
+  background: $bg-white;
+  border-radius: 8px;
+  box-shadow: $shadow-card;
+  padding: 36px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.loadMoreBar {
+  margin-top: 22px;
+  width: 100%;
+  background: #f5efe6;
+  border: none;
+  border-radius: 6px;
+  padding: 18px;
+  font-size: 15px;
+  font-weight: 600;
+  color: $text-dark;
+  cursor: pointer;
+
+  &:hover {
+    background: #ede2d3;
+  }
+}
