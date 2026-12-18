@@ -209,7 +209,7 @@ export default function HomePage() {
           </div>
 
           <div className={styles.structureBottomPhoto}>
-            <img src="/images/struct-slider.png" alt="Производство и монтаж TokarMebel" />
+            <img src="/images/struct-slider.png?v=2" alt="Производство и монтаж TokarMebel" />
           </div>
 
           <div className={styles.heroActions}>
