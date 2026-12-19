@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { apiRequest } from '../api';
 import BuildingTypesSection from '../components/BuildingTypesSection';
 import ArticlesSection from '../components/ArticlesSection';
-import FaqSection from '../components/FaqSection';
 import styles from './HomePage.module.scss';
 import shared from '../styles/sharedBlocks.module.scss';
 
@@ -15,17 +14,8 @@ const HERO_SLIDES = [
   '/images/cat-garden.png',
 ];
 
-const SEO_SLIDES = [
-  '/images/seo-photo.png',
-  '/images/case-1.png',
-  '/images/case-3.png',
-  '/images/building-2.png',
-  '/images/about-house.png',
-];
-
 export default function HomePage() {
   const [heroIdx, setHeroIdx] = useState(0);
-  const [seoIdx, setSeoIdx] = useState(0);
   const [whyUs, setWhyUs] = useState([]);
   const [structure, setStructure] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -275,35 +265,17 @@ export default function HomePage() {
 
       <BuildingTypesSection />
       <ArticlesSection />
-      <FaqSection />
 
       {seo && (
-        <section className="section section-white">
+        <section className="section section-white" style={{ paddingTop: 12 }}>
           <div className="container">
             <div className={styles.seoGrid}>
               <div className={styles.seoText}>
                 <h2 className="section-title">{seo.label}</h2>
                 {seo.value.split('\n\n').map((p, i) => <p key={i}>{p}</p>)}
               </div>
-              <div className={styles.seoSliderFrame}>
-                <img src={SEO_SLIDES[seoIdx]} alt="Готовый дом TokarMebel" />
-                <div className="slider-controls">
-                  <button
-                    type="button"
-                    className="slider-arrow-btn"
-                    onClick={() => setSeoIdx((i) => (i - 1 + SEO_SLIDES.length) % SEO_SLIDES.length)}
-                  >
-                    ←
-                  </button>
-                  <span>{seoIdx + 1}/{SEO_SLIDES.length}</span>
-                  <button
-                    type="button"
-                    className="slider-arrow-btn"
-                    onClick={() => setSeoIdx((i) => (i + 1) % SEO_SLIDES.length)}
-                  >
-                    →
-                  </button>
-                </div>
+              <div className={styles.seoPhotoFrame}>
+                <img src="/images/seo-photo.png" alt="Готовый дом TokarMebel" />
               </div>
             </div>
           </div>
@@ -325,7 +297,7 @@ export default function HomePage() {
               Производство и строительство TokarMebel
             </h3>
             <img
-              src="/images/struct-3-prod.png"
+              src="/images/about-house.png"
               alt="Производство"
               className="asymmetric-img"
               style={{ width: '100%', height: 280, marginBottom: 16 }}

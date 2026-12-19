@@ -8,32 +8,35 @@ export default function Footer() {
   return (
     <footer className={styles.siteFooter}>
       <div className="container">
-        <div className={styles.footerGrid}>
-          <div className={styles.footerCol}>
-            <Link to="/">
-              <img src="/images/logo.svg" alt="TokarCompany" style={{ width: 200, marginBottom: 14 }} />
+        <div className={styles.footerTopRow}>
+          <div className={styles.footerBrownPill}>
+            <Link to="/catalog?category=residential" className={styles.footerPillLink}>
+              Жилое
             </Link>
-            <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 16 }}>
-              TokarCompany - производственно-строительная компания
-            </p>
-            <div className="messenger-icons">
-              <a href="https://t.me/" target="_blank" rel="noreferrer" className="messenger-btn">
-                <img src="/images/icon-tg.svg" alt="Telegram" />
-              </a>
-              <a
-                href="https://wa.me/74951755630"
-                target="_blank"
-                rel="noreferrer"
-                className="messenger-btn"
-              >
-                <img src="/images/icon-wa.svg" alt="WhatsApp" />
-              </a>
-              <a href="viber://chat?number=%2B74951755630" className="messenger-btn viber">
-                <img src="/images/icon-viber.svg" alt="Viber" />
-              </a>
-            </div>
+            <Link to="/catalog?category=commercial" className={styles.footerPillLink}>
+              Коммерческое
+            </Link>
+            <Link to="/catalog?category=garden" className={styles.footerPillLink}>
+              Садовое
+            </Link>
           </div>
 
+          <div className={styles.footerTopLinks}>
+            <Link to="/about">О компании</Link>
+            <Link to="/works">Наши работы</Link>
+            <Link to="/contacts">Контакты</Link>
+          </div>
+
+          <button
+            type="button"
+            className={`btn-primary ${styles.footerTopBtn}`}
+            onClick={() => openConsult('Обратный звонок из подвала')}
+          >
+            Заказать звонок
+          </button>
+        </div>
+
+        <div className={styles.footerGrid}>
           <div className={styles.footerCol}>
             <h4>Жилое</h4>
             <ul className={styles.footerLinks}>
@@ -82,7 +85,7 @@ export default function Footer() {
           </div>
 
           <div className={styles.footerCol}>
-            <h4>Садовое и разделы</h4>
+            <h4>Садовое</h4>
             <ul className={styles.footerLinks}>
               <li>
                 <Link to="/catalog?category=garden&subcategory=derevyannye-bani">
@@ -93,36 +96,55 @@ export default function Footer() {
                 <Link to="/catalog?category=garden&subcategory=besedki">Беседки и альтанки</Link>
               </li>
               <li>
-                <Link to="/about">О компании</Link>
+                <Link to="/catalog?category=garden&subcategory=garazhi">Гаражи</Link>
               </li>
               <li>
-                <Link to="/works">Наши работы</Link>
+                <Link to="/catalog?category=garden&subcategory=kuhni">Садовые кухни</Link>
               </li>
               <li>
-                <Link to="/contacts">Контакты</Link>
+                <Link to="/catalog?category=garden&subcategory=mangal-zony">
+                  Мангальные зоны и барбекю
+                </Link>
               </li>
             </ul>
           </div>
 
-          <div className={styles.footerCol}>
-            <h4>Связаться с нами</h4>
-            <a
-              href="tel:+74951755630"
-              style={{ display: 'block', fontWeight: 700, fontSize: 18, marginBottom: 6 }}
-            >
-              +7 (495) 175-56-30
-            </a>
-            <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 16 }}>
-              с 09:00 до 18:00 (пн-вс)
-            </p>
-            <button
-              type="button"
-              className="btn-primary"
-              style={{ padding: '12px 20px', fontSize: 13 }}
-              onClick={() => openConsult('Обратный звонок из подвала')}
-            >
-              Заказать звонок
-            </button>
+          <div className={styles.footerBrandCol}>
+            <div className={styles.footerBrandRow}>
+              <Link to="/">
+                <img src="/images/logo.svg" alt="TokarCompany" className={styles.footerLogo} />
+              </Link>
+              <p className={styles.footerTagline}>
+                TokarCompany - производственно-строительная компания
+              </p>
+            </div>
+
+            <div className={styles.footerMessengersBlock}>
+              <span className={styles.footerSmallLabel}>Связаться напрямую:</span>
+              <div className="messenger-icons">
+                <a href="https://t.me/" target="_blank" rel="noreferrer" className="messenger-btn">
+                  <img src="/images/icon-tg.svg" alt="Telegram" />
+                </a>
+                <a
+                  href="https://wa.me/74951755630"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="messenger-btn"
+                >
+                  <img src="/images/icon-wa.svg" alt="WhatsApp" />
+                </a>
+                <a href="viber://chat?number=%2B74951755630" className="messenger-btn viber">
+                  <img src="/images/icon-viber.svg" alt="Viber" />
+                </a>
+              </div>
+            </div>
+
+            <div className={styles.footerPhoneBlock}>
+              <a href="tel:+74951755630" className={styles.footerPhone}>
+                +7 (495) 175-56-30
+              </a>
+              <span className={styles.footerHours}>с 09:00 до 18:00 (пн-вс)</span>
+            </div>
           </div>
         </div>
 

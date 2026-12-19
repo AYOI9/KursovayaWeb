@@ -3,16 +3,105 @@
 .siteFooter {
   background: $bg-cream;
   border-top: 1px solid $border-sand;
-  padding: 54px 0 28px;
+  padding: 46px 0 28px;
+}
+
+.footerTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  margin-bottom: 40px;
+
+  @media (max-width: 1024px) {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+}
+
+.footerBrownPill {
+  background: $brown;
+  border-radius: 8px;
+  box-shadow: 0 0 20px rgba(43, 42, 40, 0.2);
+  display: flex;
+  align-items: center;
+  height: 62px;
+  padding: 0 12px;
+  flex: 1;
+  max-width: 560px;
+
+  @media (max-width: 640px) {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 8px;
+  }
+}
+
+.footerPillLink {
+  flex: 1;
+  text-align: center;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  padding: 14px 12px;
+  border-right: 1px solid rgba(255, 255, 255, 0.2);
+  transition: color 0.15s ease;
+
+  &:last-child {
+    border-right: none;
+  }
+
+  &:hover {
+    color: $amber-bright;
+  }
+
+  @media (max-width: 640px) {
+    border-right: none;
+    padding: 10px;
+  }
+}
+
+.footerTopLinks {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+
+  a {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: $text-dark;
+    white-space: nowrap;
+
+    &:hover {
+      color: $amber;
+    }
+  }
+
+  @media (max-width: 640px) {
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+}
+
+.footerTopBtn {
+  padding: 14px 26px;
+  font-size: 14px;
+  white-space: nowrap;
 }
 
 .footerGrid {
   display: grid;
-  grid-template-columns: 1.2fr 1fr 1fr 1fr 1.2fr;
-  gap: 28px;
+  grid-template-columns: 1.1fr 0.9fr 1fr 1.35fr;
+  gap: 32px;
   margin-bottom: 36px;
 
   @media (max-width: 1024px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (max-width: 640px) {
     grid-template-columns: 1fr;
   }
 }
@@ -36,6 +125,58 @@
   a:hover {
     color: $amber;
   }
+}
+
+.footerBrandCol {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.footerBrandRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.footerLogo {
+  width: 170px;
+  height: auto;
+  flex-shrink: 0;
+}
+
+.footerTagline {
+  font-size: 12px;
+  line-height: 1.45;
+  color: $text-muted;
+}
+
+.footerMessengersBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footerSmallLabel {
+  font-size: 12px;
+  color: $text-muted;
+}
+
+.footerPhoneBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.footerPhone {
+  font-size: 20px;
+  font-weight: 700;
+  color: $text-dark;
+}
+
+.footerHours {
+  font-size: 12px;
+  color: $text-muted;
 }
 
 .footerBottom {
